@@ -1,0 +1,172 @@
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Title = "Tổng Quan Hệ Thống";
+    ViewBag.Heading = "Tổng Quan Hệ Thống";
+    var revenue = (decimal)ViewBag.Revenue;
+    var orderCount = (int)ViewBag.OrderCount;
+    var pendingOrderCount = ViewBag.PendingOrderCount != null ? (int)ViewBag.PendingOrderCount : 0;
+    var carCount = (int)ViewBag.CarCount;
+    var accCount = (int)ViewBag.AccCount;
+    var depositCount = ViewBag.DepositCount != null ? (int)ViewBag.DepositCount : 0;
+    var depositTotal = ViewBag.DepositTotal != null ? (decimal)ViewBag.DepositTotal : 0;
+    var leadCount = ViewBag.LeadCount != null ? (int)ViewBag.LeadCount : 0;
+    var recentOrders = (List<Order>)ViewBag.RecentOrders;
+}
+
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+  <form method="get" action="/Admin/Dashboard" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <label style="font-size:13px;font-weight:700;color:#444;">Từ ngày:</label>
+    <input type="date" name="fromDate" value="@ViewBag.FromDate" style="padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;" />
+    <label style="font-size:13px;font-weight:700;color:#444;">Đến ngày:</label>
+    <input type="date" name="toDate" value="@ViewBag.ToDate" style="padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;" />
+    <button type="submit" class="admin-btn primary" style="padding:8px 14px;font-size:13px;">Lọc Biểu Đồ</button>
+    <a href="/Admin/Dashboard" class="admin-btn outline" style="padding:7px 12px;font-size:13px;text-decoration:none;color:#333;border-color:#ccc;">7 Ngày</a>
+  </form>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <a href="/Admin/ExportOrdersExcel" class="admin-btn primary" style="text-decoration:none">Xuất Excel Đơn Hàng</a>
+    <a href="/Admin/ExportDepositsExcel" class="admin-btn warning" style="text-decoration:none">Xuất Excel Đặt Cọc Xe</a>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-box">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+    </div>
+    <div class="stat-info">
+      <h3>Tổng Doanh Thu</h3>
+      <p id="stat-revenue">@revenue.ToString("N0") ₫</p>
+    </div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+    </div>
+    <div class="stat-info">
+      <h3>Tổng Đơn Hàng</h3>
+      <p id="stat-orders">@orderCount <small style="font-size:12px;color:#e63946">(@pendingOrderCount chờ)</small></p>
+    </div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+    </div>
+    <div class="stat-info">
+      <h3>Đặt Cọc Xe (@depositCount)</h3>
+      <p>@depositTotal.ToString("N0") ₫</p>
+    </div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+    </div>
+    <div class="stat-info">
+      <h3>Khách Tiềm Năng CRM</h3>
+      <p>@leadCount</p>
+    </div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M5 17l1.5-6.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 17M5 17v3M19 17v3"></path><circle cx="7.5" cy="19" r="1.5"></circle><circle cx="16.5" cy="19" r="1.5"></circle></svg>
+    </div>
+    <div class="stat-info">
+      <h3>Số Lượng Xe</h3>
+      <p id="stat-cars">@carCount</p>
+    </div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+    </div>
+    <div class="stat-info">
+      <h3>Số Lượng Phụ Kiện</h3>
+      <p id="stat-accs">@accCount</p>
+    </div>
+  </div>
+</div>
+
+<div class="admin-card" style="margin-top:24px;display:grid;grid-template-columns:2fr 1fr;gap:20px;">
+  <div>
+    <h3 style="margin-top:0">Biểu Đồ Doanh Thu &amp; Đặt Cọc (@ViewBag.FromDate → @ViewBag.ToDate)</h3>
+    <canvas id="revenueChart" height="110"></canvas>
+  </div>
+  <div>
+    <h3 style="margin-top:0">Tỷ Lệ Chuyển Đổi Lead (CRM)</h3>
+    <canvas id="leadChart" height="180"></canvas>
+  </div>
+</div>
+
+<div class="admin-card" style="margin-top:30px">
+  <h3>Đơn Hàng Gần Đây</h3>
+  @if (!recentOrders.Any())
+  {
+    <p style="color:#888;padding:20px;text-align:center">Chưa có đơn hàng nào trong hệ thống.</p>
+  }
+  else
+  {
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Mã Đơn</th>
+          <th>Khách Hàng</th>
+          <th>SĐT</th>
+          <th>Tổng Tiền</th>
+          <th>Ngày Đặt</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var o in recentOrders)
+        {
+          <tr>
+            <td><strong>@o.OrderCode</strong></td>
+            <td>@o.RecipientName</td>
+            <td>@o.RecipientPhone</td>
+            <td style="color:#e63946;font-weight:700;white-space:nowrap">@o.Total.ToString("N0") ₫</td>
+            <td>@o.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@section Scripts {
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof Chart === 'undefined') return;
+      const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.ChartLabels ?? new List<string>()));
+      const orderRev = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.ChartOrderRevenue ?? new List<decimal>()));
+      const depRev = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.ChartDepositRevenue ?? new List<decimal>()));
+      const leadLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.LeadStageLabels ?? new List<string>()));
+      const leadCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.LeadStageCounts ?? new List<int>()));
+
+      new Chart(document.getElementById('revenueChart'), {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: 'Đơn hàng (VNĐ)', data: orderRev, backgroundColor: '#1a1a1a', borderRadius: 6 },
+            { label: 'Đặt cọc xe (VNĐ)', data: depRev, backgroundColor: '#ffcc00', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      new Chart(document.getElementById('leadChart'), {
+        type: 'doughnut',
+        data: {
+          labels: leadLabels.length ? leadLabels : ['Chưa có Lead'],
+          datasets: [{
+            data: leadCounts.length ? leadCounts : [1],
+            backgroundColor: ['#f59e0b', '#0284c7', '#8b5cf6', '#10b981', '#16a34a', '#ef4444']
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+      });
+    });
+  </script>
+}

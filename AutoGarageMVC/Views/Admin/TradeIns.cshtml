@@ -1,0 +1,161 @@
+@model List<AutoGarageMVC.Models.Entities.TradeInValuation>
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Heading = "Quản Lý Định Giá Xe Cũ & Thu Cũ Đổi Mới";
+}
+
+<div class="admin-card">
+  <div class="tab-header">
+    <div>
+      <h2 style="margin:0 0 4px 0">Danh Sách Hồ Sơ Thẩm Định Xe Cũ</h2>
+      <small style="color:#666">Tổng cộng: @Model.Count hồ sơ cần thẩm định giá thu mua</small>
+    </div>
+  </div>
+
+  @if (Model != null && Model.Any())
+  {
+    <div style="overflow-x:auto">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Khách Hàng</th>
+            <th>Mẫu Xe Cũ</th>
+            <th>Tình Trạng & ODO</th>
+            <th>Xe Mới Đổi Sang</th>
+            <th>Định Giá Dự Kiến</th>
+            <th>Trạng Thái</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var t in Model)
+          {
+            <tr>
+              <td>
+                <div style="font-weight:700;color:#1a1a1a">@t.CustomerName</div>
+                <div style="font-size:12px;color:#0284c7">📞 @t.PhoneNumber</div>
+                @if (!string.IsNullOrEmpty(t.Email))
+                {
+                  <div style="font-size:11px;color:#888">✉️ @t.Email</div>
+                }
+              </td>
+              <td>
+                <strong style="color:#1a1a1a">@t.CurrentBrand @t.CurrentModel</strong>
+                <div style="font-size:12px;color:#666">Năm SX: @t.ManufactureYear • @t.Transmission</div>
+                @if (!string.IsNullOrWhiteSpace(t.ImageUrl))
+                {
+                  var imgPath = t.ImageUrl.Replace("\\", "/").Trim();
+                  if (!imgPath.StartsWith("/") && !imgPath.StartsWith("http") && !imgPath.StartsWith("data:image/"))
+                  {
+                    imgPath = "/" + imgPath.TrimStart('~', '/');
+                  }
+                  <div style="margin-top:8px">
+                    <div onclick="openTradeInImage('@imgPath', '@($"{t.CurrentBrand} {t.CurrentModel} ({t.ManufactureYear})")')"
+                         style="cursor:pointer;display:inline-flex;flex-direction:column;gap:4px;align-items:flex-start;" title="Nhấn để soi ảnh chi tiết">
+                      <img src="@imgPath" alt="Ảnh xe thực tế"
+                           onerror="this.style.display='none';this.nextElementSibling.textContent='⚠️ Không tải được ảnh (@imgPath)';"
+                           style="width:120px;height:80px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;box-shadow:0 2px 6px rgba(0,0,0,0.08);" />
+                      <span style="font-size:11px;color:#0284c7;font-weight:600;">🔍 Soi ảnh chi tiết</span>
+                    </div>
+                  </div>
+                }
+                else
+                {
+                  <div style="margin-top:6px;font-size:11px;color:#94a3b8;">Chưa có ảnh thực tế</div>
+                }
+              </td>
+              <td>
+                <span style="background:#f1f5f9;color:#334155;padding:3px 8px;border-radius:4px;font-size:12px;font-weight:700">
+                  @t.MileageKm.ToString("N0") Km
+                </span>
+                @if (!string.IsNullOrEmpty(t.ConditionDescription))
+                {
+                  <div style="font-size:11px;color:#555;margin-top:4px">@t.ConditionDescription</div>
+                }
+              </td>
+              <td>
+                <span style="color:#e63946;font-weight:700">@(t.TargetCarModel ?? "Chỉ bán xe cũ")</span>
+              </td>
+              <td>
+                <form method="post" action="/Admin/UpdateTradeInStatus" style="display:flex;flex-direction:column;gap:6px">
+                  @Html.AntiForgeryToken()
+                  <input type="hidden" name="id" value="@t.Id" />
+                  <div style="display:flex;gap:6px">
+                    <input type="number" name="estimatedPrice" value="@(t.EstimatedPrice ?? 0)" placeholder="Nhập giá thu (VNĐ)..." 
+                           style="padding:6px 8px;border:1px solid #ddd;border-radius:6px;font-size:12px;flex:1" />
+                    <select name="status" onchange="this.form.submit()" style="padding:6px 10px;border-radius:6px;font-size:12px;font-weight:700;
+                      background:@(t.Status == "Đã chốt thu xe" ? "#dcfce7" : (t.Status == "Đã gửi định giá" ? "#e0f2fe" : "#fef3c7"));
+                      color:@(t.Status == "Đã chốt thu xe" ? "#166534" : (t.Status == "Đã gửi định giá" ? "#075985" : "#b45309"));
+                      border:1px solid #ccc">
+                      <option value="Chờ thẩm định" selected="@(t.Status == "Chờ thẩm định")">Chờ thẩm định</option>
+                      <option value="Đã gửi định giá" selected="@(t.Status == "Đã gửi định giá")">Đã gửi định giá</option>
+                      <option value="Đã chốt thu xe" selected="@(t.Status == "Đã chốt thu xe")">Đã chốt thu xe</option>
+                      <option value="Hủy" selected="@(t.Status == "Hủy")">Hủy</option>
+                    </select>
+                  </div>
+                  <input type="text" name="inspectionScore" value="@t.InspectionScore" placeholder="Chấm điểm 160 hạng mục (VD: Động cơ 9/10, Sơn 8.5/10)..." 
+                         style="padding:4px 8px;border:1px solid #eee;border-radius:4px;font-size:11px" />
+                  <input type="text" name="adminNote" value="@t.AdminNote" placeholder="Ghi chú thẩm định..." 
+                         style="padding:4px 8px;border:1px solid #eee;border-radius:4px;font-size:11px" />
+                  @if (!string.IsNullOrWhiteSpace(t.CustomerDecision))
+                  {
+                    <div style="font-size:11px;color:#0284c7;font-weight:700;">Quyết định của khách: @t.CustomerDecision</div>
+                  }
+                </form>
+              </td>
+              <td>
+                <span style="font-weight:700;color:@(t.Status == "Đã chốt thu xe" ? "#166534" : (t.Status == "Đã gửi định giá" ? "#0284c7" : "#b45309"))">
+                  @t.Status
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  else
+  {
+    <div style="text-align:center;padding:50px 20px;color:#888">
+      <div>Chưa có hồ sơ định giá xe cũ nào.</div>
+    </div>
+  }
+</div>
+
+<!-- MODAL SOI ẢNH XE THỰC TẾ TẠI TRANG -->
+<div id="tradein-img-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.82);z-index:99999;align-items:center;justify-content:center;padding:24px;" onclick="if(event.target===this) closeTradeInImage()">
+  <div style="background:#111;border-radius:12px;max-width:920px;width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 25px 60px rgba(0,0,0,0.5);">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:#1e293b;color:#fff;">
+      <strong id="tradein-img-title" style="font-size:14px;">Ảnh xe thực tế</strong>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" onclick="toggleTradeInZoom()" id="tradein-zoom-btn" style="background:#334155;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;">🔍 Phóng to 1.5x</button>
+        <button type="button" onclick="closeTradeInImage()" style="background:none;border:none;color:#fff;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
+      </div>
+    </div>
+    <div style="flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:16px;background:#0f172a;">
+      <img id="tradein-img-full" src="" alt="Ảnh xe chi tiết" style="max-width:100%;max-height:76vh;object-fit:contain;border-radius:8px;transition:transform 0.2s ease;" />
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+  <script>
+    let tradeInZoomed = false;
+    function openTradeInImage(src, title) {
+      tradeInZoomed = false;
+      const img = document.getElementById('tradein-img-full');
+      img.src = src;
+      img.style.transform = 'scale(1)';
+      document.getElementById('tradein-zoom-btn').textContent = '🔍 Phóng to 1.5x';
+      document.getElementById('tradein-img-title').textContent = 'Ảnh thực tế: ' + title;
+      document.getElementById('tradein-img-modal').style.display = 'flex';
+    }
+    function toggleTradeInZoom() {
+      tradeInZoomed = !tradeInZoomed;
+      document.getElementById('tradein-img-full').style.transform = tradeInZoomed ? 'scale(1.5)' : 'scale(1)';
+      document.getElementById('tradein-zoom-btn').textContent = tradeInZoomed ? '🔎 Thu nhỏ' : '🔍 Phóng to 1.5x';
+    }
+    function closeTradeInImage() {
+      document.getElementById('tradein-img-modal').style.display = 'none';
+    }
+  </script>
+}
